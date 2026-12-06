@@ -17,10 +17,12 @@ import org.creditbook.project.data.local.SessionDatabase
 import org.creditbook.project.data.repository.AuthRepository
 import org.creditbook.project.data.repository.TransactionRepository
 import org.creditbook.project.di.AuthEvents
+import org.creditbook.project.di.RefreshEvents
 import org.creditbook.project.model.CurrentCurrency
 import org.creditbook.project.sync.ConnectivityObserver
 import org.creditbook.project.ui.auth.LoginScreen
 import org.creditbook.project.ui.common.error.ErrorDialog
+import org.creditbook.project.ui.common.internet.NoInternetDialog
 import org.creditbook.project.ui.main.MainScreen
 import org.koin.compose.koinInject
 
@@ -48,6 +50,7 @@ fun AppEntryPoint() {
         connectivityObserver.observe().collect { isOnline ->
             if (isOnline && sessionDatabase.hasSession()) {
                 transactionRepository.syncPendingTransactions()
+                RefreshEvents.emitConnectivityRestored()
             }
         }
     }
@@ -76,7 +79,9 @@ fun AppEntryPoint() {
 
             CurrentScreen()
 
-            ErrorDialog() // affiché par-dessus le Navigator, visible depuis n'importe quel écran
+            // affiché par-dessus le Navigator, visible depuis n'importe quel écran
+            ErrorDialog()
+            NoInternetDialog()
         }
     }
 }

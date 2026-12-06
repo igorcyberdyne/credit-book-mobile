@@ -9,7 +9,9 @@ import kotlinx.coroutines.launch
 import org.creditbook.project.data.remote.dto.ApiException
 import org.creditbook.project.data.remote.dto.UpdateCustomerCommand
 import org.creditbook.project.data.repository.CustomerRepository
+import org.creditbook.project.sync.ConnectivityObserver
 import org.creditbook.project.ui.common.error.ErrorDialogState
+import org.creditbook.project.ui.common.internet.NoInternetDialogState
 
 data class EditCustomerUiState(
     val firstname: String,
@@ -30,7 +32,8 @@ class EditCustomerViewModel(
     initialLastname: String?,
     initialPhone: String?,
     initialNote: String?,
-    private val customerRepository: CustomerRepository
+    private val customerRepository: CustomerRepository,
+    private val connectivityObserver: ConnectivityObserver
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -70,6 +73,11 @@ class EditCustomerViewModel(
                     }
                 )
             }
+            return
+        }
+
+        if (!connectivityObserver.isOnline()) {
+            NoInternetDialogState.show()
             return
         }
 

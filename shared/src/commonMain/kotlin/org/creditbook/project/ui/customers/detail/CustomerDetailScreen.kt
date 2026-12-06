@@ -13,12 +13,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import org.creditbook.project.di.RefreshEvents
 import org.creditbook.project.lib.fromString
 import org.creditbook.project.ui.customers.EditCustomerScreen
 import org.creditbook.project.ui.transactions.CorrectEntryScreen
@@ -39,6 +41,13 @@ data class CustomerDetailScreen(val customerUuid: String) : Screen {
         val state by viewModel.state.collectAsState()
 
 
+        LaunchedEffect(Unit) {
+            RefreshEvents.connectivityRestored.collect {
+                viewModel.loadAll()
+            }
+        }
+
+
         val isCurrentScreen = navigator.lastItem == this
         DisposableEffect(isCurrentScreen) {
             if (isCurrentScreen) {
@@ -57,6 +66,10 @@ data class CustomerDetailScreen(val customerUuid: String) : Screen {
                         }
                     },
                     actions = {
+                        if (state.isOffline) {
+                            return@TopAppBar
+                        }
+
                         state.customer?.let { customer ->
                             IconButton(onClick = {
                                 navigator.push(

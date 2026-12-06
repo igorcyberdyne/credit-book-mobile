@@ -3,7 +3,11 @@ package org.creditbook.project.data.remote
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpSend
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.plugin
@@ -73,6 +77,7 @@ fun createHttpClient(
 
     suspend fun tryRefreshToken(): Boolean {
         val refreshToken = tokenStorage.getRefreshToken() ?: return false
+        println("-----------")
         return try {
             val response = refreshClient.post("/api/token/refresh") {
                 contentType(ContentType.Application.Json)
@@ -103,6 +108,12 @@ fun createHttpClient(
 
         install(ContentNegotiation) { json(json) }
 
+        install(HttpTimeout) {
+            requestTimeoutMillis = 15_000
+            connectTimeoutMillis = 10_000
+            socketTimeoutMillis = 15_000
+        }
+
         // TODO DELETE LOG
         // install(Logging) { level = LogLevel.ALL }
 
@@ -119,7 +130,28 @@ fun createHttpClient(
         }
 
         attachToken()
-        var call = execute(request)
+
+        val call = try {
+            execute(request)
+        } catch (e: HttpRequestTimeoutException) {
+            throw ApiException(
+                code = "TIMEOUT",
+                message = "La connexion a expiré, vérifiez votre réseau",
+                details = emptyList()
+            )
+        } catch (e: ConnectTimeoutException) {
+            throw ApiException(
+                code = "TIMEOUT",
+                message = "Impossible de joindre le serveur",
+                details = emptyList()
+            )
+        } catch (e: SocketTimeoutException) {
+            throw ApiException(
+                code = "TIMEOUT",
+                message = "La connexion a expiré, vérifiez votre réseau",
+                details = emptyList()
+            )
+        }
 
         if (!call.response.status.isSuccess()) {
             val error = parseError(call.response)
@@ -128,10 +160,22 @@ fun createHttpClient(
                 "TOKEN_EXPIRED" -> {
                     if (tryRefreshToken()) {
                         attachToken()
-                        call = execute(request)
-                        if (!call.response.status.isSuccess()) {
-                            throwApiException(parseError(call.response), call.response.status)
+                        val retriedCall = try {
+                            execute(request)
+                        } catch (e: HttpRequestTimeoutException) {
+                            throw ApiException(
+                                code = "TIMEOUT",
+                                message = "La connexion a expiré, vérifiez votre réseau",
+                                details = emptyList()
+                            )
                         }
+                        if (!retriedCall.response.status.isSuccess()) {
+                            throwApiException(
+                                parseError(retriedCall.response),
+                                retriedCall.response.status
+                            )
+                        }
+                        return@intercept retriedCall
                     } else {
                         onUnauthorized()
                         throwApiException(error, call.response.status)

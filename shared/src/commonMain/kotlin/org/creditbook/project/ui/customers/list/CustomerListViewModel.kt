@@ -1,5 +1,6 @@
 package org.creditbook.project.ui.customers.list
 
+import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,6 +12,7 @@ import org.creditbook.project.data.repository.CustomerRepository
 import org.creditbook.project.model.Customer
 import org.creditbook.project.model.DashboardStats
 import org.creditbook.project.model.Session
+import org.creditbook.project.sync.ConnectivityObserver
 
 
 data class CustomerListUiState(
@@ -24,11 +26,14 @@ data class CustomerListUiState(
     val stats: DashboardStats? = null,
     val searchQuery: String = "",
     val session: Session? = null,
+    val isOffline: Boolean = false,
+    val offlineAssociatedContent: @Composable (() -> Unit)? = null,
 )
 
 class CustomerListViewModel(
     private val repository: CustomerRepository,
-    private val sessionDatabase: SessionDatabase
+    private val sessionDatabase: SessionDatabase,
+    private val connectivityObserver: ConnectivityObserver
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CustomerListUiState())
@@ -40,7 +45,13 @@ class CustomerListViewModel(
 
     fun loadFirstPage() {
         val current = _state.value
+
         viewModelScope.launch {
+            if (!connectivityObserver.isOnline()) {
+                _state.update { it.copy(isLoading = false, isOffline = true, error = null) }
+                return@launch
+            }
+
             _state.update { it.copy(isLoading = true, error = null) }
             try {
                 val page = repository.fetchCustomers(page = 1, search = current.searchQuery)
@@ -53,7 +64,28 @@ class CustomerListViewModel(
                     )
                 }
             } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false, error = e.message ?: "Erreur inconnue") }
+
+                println("+++++++++++")
+                println(e.message)
+                println(e)
+
+                // Échec malgré isOnline() = true (coupure au moment précis de l'appel)
+                // : traité comme hors-ligne aussi, pas comme une vraie erreur serveur.
+                _state.update { it.copy(isLoading = false, isOffline = true, error = null) }
+
+                /*if (e is ApiException && e.code == "TIMEOUT") {
+                    /*AlertContentDialogState.show {
+                        Text("La connexion prend trop de temps, vérifiez votre réseau et réessayez")
+                    }*/
+                    _state.update {
+                        it.copy(offlineAssociatedContent = {
+                            Text("La connexion prend trop de temps, vérifiez votre réseau et réessayez")
+                        })
+                    }
+                }*/
+
+
+                //_state.update { it.copy(isLoading = false, error = e.message ?: "Erreur inconnue") }
             }
         }
     }
@@ -63,6 +95,11 @@ class CustomerListViewModel(
         if (current.isLoadingMore || !current.hasNextPage) return
 
         viewModelScope.launch {
+            if (!connectivityObserver.isOnline()) {
+                _state.update { it.copy(isLoadingMore = false, isOffline = true, error = null) }
+                return@launch
+            }
+
             _state.update { it.copy(isLoadingMore = true) }
             try {
                 val page = repository.fetchCustomers(page = current.currentPage + 1)
@@ -75,7 +112,9 @@ class CustomerListViewModel(
                     )
                 }
             } catch (e: Exception) {
-                _state.update { it.copy(isLoadingMore = false, error = e.message) }
+                _state.update { it.copy(isLoadingMore = false, isOffline = true, error = null) }
+
+                //_state.update { it.copy(isLoadingMore = false, error = e.message) }
             }
         }
     }

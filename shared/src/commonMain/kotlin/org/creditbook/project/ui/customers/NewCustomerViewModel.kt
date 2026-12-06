@@ -10,7 +10,9 @@ import org.creditbook.project.data.remote.dto.ApiException
 import org.creditbook.project.data.remote.dto.CreateCustomerCommand
 import org.creditbook.project.data.repository.CustomerRepository
 import org.creditbook.project.model.Customer
+import org.creditbook.project.sync.ConnectivityObserver
 import org.creditbook.project.ui.common.error.ErrorDialogState
+import org.creditbook.project.ui.common.internet.NoInternetDialogState
 
 data class NewCustomerUiState(
     val firstname: String = "",
@@ -26,7 +28,8 @@ data class NewCustomerUiState(
 }
 
 class NewCustomerViewModel(
-    private val customerRepository: CustomerRepository
+    private val customerRepository: CustomerRepository,
+    private val connectivityObserver: ConnectivityObserver
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NewCustomerUiState())
@@ -59,6 +62,11 @@ class NewCustomerViewModel(
                     }
                 )
             }
+            return
+        }
+
+        if (!connectivityObserver.isOnline()) {
+            NoInternetDialogState.show()
             return
         }
 

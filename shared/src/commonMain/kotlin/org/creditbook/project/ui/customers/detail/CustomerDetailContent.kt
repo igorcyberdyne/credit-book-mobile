@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.creditbook.project.model.TransactionEntry
+import org.creditbook.project.ui.common.internet.NoInternetContent
 import org.creditbook.project.ui.customers.CustomerHeaderContent
 
 
@@ -39,13 +40,11 @@ fun CustomerDetailContent(
             }
         }
 
-        state.error != null -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Erreur : ${state.error}")
-            }
+        state.isOffline -> {
+            NoInternetContent()
         }
 
-        state.customer != null -> {
+        state.customer != null && !state.isOffline -> {
             val customer = state.customer
 
             Column(modifier = Modifier.fillMaxSize()) {

@@ -16,6 +16,7 @@ import org.creditbook.project.model.Customer
 import org.creditbook.project.model.Money
 import org.creditbook.project.sync.ConnectivityObserver
 import org.creditbook.project.ui.common.error.ErrorDialogState
+import org.creditbook.project.ui.common.internet.NoInternetDialogState
 import kotlin.time.ExperimentalTime
 
 enum class PaymentMethodOption { CASH, CARD }
@@ -118,10 +119,16 @@ class AddPaymentViewModel(
             return
         }
 
+        if (!connectivityObserver.isOnline()) {
+            NoInternetDialogState.show()
+            return
+        }
+
         viewModelScope.launch {
             _state.update { it.copy(isSubmitting = true, error = null) }
             try {
-                val occurredAt = current.occurredAt?.toInstant(TimeZone.currentSystemDefault())?.toString()
+                val occurredAt =
+                    current.occurredAt?.toInstant(TimeZone.currentSystemDefault())?.toString()
                 transactionRepository.addPayment(
                     customerUuid = customerUuid,
                     CreatePaymentCommand(

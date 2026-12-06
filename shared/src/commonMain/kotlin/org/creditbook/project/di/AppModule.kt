@@ -18,7 +18,7 @@ import org.creditbook.project.ui.transactions.payment.AddPaymentViewModel
 import org.koin.dsl.module
 
 val appModule = module {
-    single { TokenStorage(get()) }
+    // Injection of Client Rest for server
     single {
         createHttpClient(
             baseUrl = "https://creditbook.ekolotech.fr",
@@ -31,15 +31,21 @@ val appModule = module {
             }
         )
     }
+
+    // Injection of Storage
+    single { TokenStorage(get()) }
     single { SessionDatabase(get()) }
+
+    // Injection of Repository
     single { AuthRepository(get(), get(), get()) }
     single { CustomerRepository(get()) }
     single { TransactionRepository(get(), get(), get(), get()) }
 
+    // Injection of ViewModel
     factory { AuthViewModel(get()) }
-    factory { NewCustomerViewModel(get()) }
-    factory { CustomerListViewModel(get(), get()) }
-    factory { (clientUuid: String) -> CustomerDetailViewModel(clientUuid, get(), get()) }
+    factory { NewCustomerViewModel(get(), get()) }
+    factory { CustomerListViewModel(get(), get(), get()) }
+    factory { (clientUuid: String) -> CustomerDetailViewModel(clientUuid, get(), get(), get()) }
     factory { (clientUuid: String) -> AddDebtViewModel(clientUuid, get()) }
     factory { (clientUuid: String) -> AddPaymentViewModel(clientUuid, get(), get(), get()) }
     factory { params ->
@@ -59,7 +65,8 @@ val appModule = module {
             initialLastname = params[2],
             initialPhone = params[3],
             initialNote = params[4],
-            customerRepository = get()
+            customerRepository = get(),
+            connectivityObserver = get()
         )
     }
     factory { OnboardingViewModel(get()) }

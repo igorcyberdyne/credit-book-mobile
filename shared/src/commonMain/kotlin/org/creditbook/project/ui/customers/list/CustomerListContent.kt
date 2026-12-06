@@ -10,13 +10,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.creditbook.project.model.Customer
+import org.creditbook.project.ui.common.info.InfoContent
+import org.creditbook.project.ui.common.internet.NoInternetContent
 import org.creditbook.project.ui.customers.DashboardHeader
 
 
@@ -45,10 +46,12 @@ fun CustomerListContent(
                     }
                 }
 
-                state.error != null -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Erreur : ${state.error}")
-                    }
+                state.isOffline -> {
+                    NoInternetContent("La liste s'affichera dès que vous serez connecté")
+                }
+
+                state.customers.isEmpty() -> {
+                    InfoContent("Aucune ardoise n'est ouverte")
                 }
 
                 else -> {

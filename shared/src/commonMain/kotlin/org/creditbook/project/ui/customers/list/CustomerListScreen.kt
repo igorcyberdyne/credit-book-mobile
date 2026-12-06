@@ -11,13 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import org.creditbook.project.di.RefreshEvents
 import org.creditbook.project.ui.customers.NewCustomerScreen
 import org.creditbook.project.ui.customers.detail.CustomerDetailScreen
 import org.koin.compose.viewmodel.koinViewModel
@@ -31,6 +32,12 @@ object CustomerListScreen : Screen {
 
 
         val isCurrentScreen = navigator.lastItem == this
+
+        LaunchedEffect(Unit) {
+            RefreshEvents.connectivityRestored.collect {
+                viewModel.refresh()
+            }
+        }
 
         DisposableEffect(isCurrentScreen) {
             if (isCurrentScreen) {
