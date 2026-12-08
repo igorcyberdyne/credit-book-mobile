@@ -31,3 +31,9 @@ DELETE FROM SessionInfo WHERE id = 0;
 
 hasSession:
 SELECT COUNT(1) AS nb FROM SessionInfo;
+
+updateShop:
+UPDATE SessionInfo SET shopName = ?, shopAddress = ?, shopPostalCode = ?, shopCity = ?, shopPhone = ? WHERE id = 0;
+
+updateUser:
+UPDATE SessionInfo SET firstName = ?, lastName = ? WHERE id = 0;

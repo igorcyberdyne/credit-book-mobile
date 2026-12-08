@@ -16,6 +16,10 @@ class SessionDatabase(
         return row.toInt() > 0
     }
 
+    fun getDatabase(): AppDatabase {
+        return database
+    }
+
 
     fun saveSession(response: LoginResponse) {
         database.sessionQueries.insertOrReplaceSession(

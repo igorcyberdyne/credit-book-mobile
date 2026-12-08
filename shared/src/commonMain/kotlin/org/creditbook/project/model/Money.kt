@@ -11,7 +11,7 @@ enum class Currency(val code: String, val symbol: String) {
     UNDEFINED("UNDEFINED", "UND");
 
     companion object {
-        fun fromCode(code: String): Currency =
+        fun fromCode(code: String?): Currency =
             entries.firstOrNull { it.code == code } ?: UNDEFINED
     }
 }

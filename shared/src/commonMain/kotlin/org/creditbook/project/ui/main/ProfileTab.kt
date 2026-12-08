@@ -4,8 +4,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import cafe.adriel.voyager.navigator.CurrentScreen
+import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
+import org.creditbook.project.ui.main.profile.ProfileScreen
 
 object ProfileTab : Tab {
     override val options: TabOptions
@@ -18,6 +21,10 @@ object ProfileTab : Tab {
 
     @Composable
     override fun Content() {
-        ProfileScreen()
+        Navigator(ProfileScreen) { navigator ->
+            TabRootState.isProfileAtRoot = navigator.lastItem == ProfileScreen
+
+            CurrentScreen()
+        }
     }
 }

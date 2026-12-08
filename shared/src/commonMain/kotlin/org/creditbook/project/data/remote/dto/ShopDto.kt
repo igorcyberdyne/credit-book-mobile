@@ -13,3 +13,12 @@ data class ShopDto(
     val phone: String?,
     val currency: String?
 )
+
+@Serializable
+data class UpdateShopCommand(
+    val shopName: String,
+    val address: String? = null,
+    val postalCode: String? = null,
+    val city: String? = null,
+    val shopPhone: String? = null
+)

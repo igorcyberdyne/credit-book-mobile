@@ -2,6 +2,7 @@ package org.creditbook.project.data.repository
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -12,6 +13,10 @@ import org.creditbook.project.data.remote.dto.ApiResponse
 import org.creditbook.project.data.remote.dto.LoginCommand
 import org.creditbook.project.data.remote.dto.LoginResponse
 import org.creditbook.project.data.remote.dto.OnboardingCommand
+import org.creditbook.project.data.remote.dto.ShopDto
+import org.creditbook.project.data.remote.dto.UpdateProfileCommand
+import org.creditbook.project.data.remote.dto.UpdateShopCommand
+import org.creditbook.project.data.remote.dto.UserDto
 import org.creditbook.project.model.CurrentCurrency
 import org.creditbook.project.model.Session
 import org.creditbook.project.model.User
@@ -62,5 +67,31 @@ class AuthRepository(
 
     suspend fun isLoggedIn(): Boolean {
         return tokenStorage.getToken() != null && sessionDatabase.hasSession()
+    }
+
+    suspend fun updateShop(
+        command: UpdateShopCommand
+    ) {
+        val shop = httpClient.patch("/api/shop") {
+            contentType(ContentType.Application.Json)
+            setBody(command)
+        }.body<ApiResponse<ShopDto>>().data
+
+        sessionDatabase.getDatabase().sessionQueries.updateShop(
+            shop.name,
+            shop.address,
+            shop.postalCode,
+            shop.city,
+            shop.phone
+        )
+    }
+
+    suspend fun updateProfile(firstName: String, lastName: String) {
+        val user = httpClient.patch("/api/me") {
+            contentType(ContentType.Application.Json)
+            setBody(UpdateProfileCommand(firstName, lastName))
+        }.body<ApiResponse<UserDto>>().data
+
+        sessionDatabase.getDatabase().sessionQueries.updateUser(user.firstName, user.lastName)
     }
 }

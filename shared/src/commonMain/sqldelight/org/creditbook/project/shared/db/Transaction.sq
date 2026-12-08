@@ -31,3 +31,6 @@ UPDATE TransactionEntity SET syncAttempts = syncAttempts + 1 WHERE id = ?;
 
 delete:
 DELETE FROM TransactionEntity WHERE localUuid = :localUuid;
+
+countPending:
+SELECT COUNT(*) FROM TransactionEntity WHERE status = 'pending';

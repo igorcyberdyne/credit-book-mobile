@@ -83,12 +83,28 @@ fun OnboardingUserStepContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        LimitedTextField(
-            value = state.password, onValueChange = onPasswordChange,
-            label = "Mot de passe", singleLine = true,
+        OutlinedTextField(
+            value = state.password,
+            onValueChange = onPasswordChange,
+            label = { Text("Mot de passe") },
+            singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            maxLength = 16,
+            supportingText = {
+                val remaining = state.remainingPasswordChars
+                Text(
+                    text = when {
+                        state.password.isEmpty() -> "Minimum $MIN_PASSWORD_LENGTH caractères"
+                        remaining > 0 -> "Encore $remaining caractère${if (remaining > 1) "s" else ""} minimum"
+                        else -> "Longueur suffisante ✓"
+                    },
+                    color = if (state.password.isNotEmpty() && remaining > 0) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            },
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(12.dp))

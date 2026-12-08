@@ -77,7 +77,6 @@ fun createHttpClient(
 
     suspend fun tryRefreshToken(): Boolean {
         val refreshToken = tokenStorage.getRefreshToken() ?: return false
-        println("-----------")
         return try {
             val response = refreshClient.post("/api/token/refresh") {
                 contentType(ContentType.Application.Json)

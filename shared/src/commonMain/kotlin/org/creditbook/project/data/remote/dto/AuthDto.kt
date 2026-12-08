@@ -33,3 +33,7 @@ data class LoginResponse(
     val user: UserDto,
     val shop: ShopDto,
 )
+
+
+@Serializable
+data class UpdateProfileCommand(val firstName: String, val lastName: String)

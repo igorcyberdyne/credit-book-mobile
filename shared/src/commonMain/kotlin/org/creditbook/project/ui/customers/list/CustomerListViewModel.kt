@@ -64,11 +64,6 @@ class CustomerListViewModel(
                     )
                 }
             } catch (e: Exception) {
-
-                println("+++++++++++")
-                println(e.message)
-                println(e)
-
                 // Échec malgré isOnline() = true (coupure au moment précis de l'appel)
                 // : traité comme hors-ligne aussi, pas comme une vraie erreur serveur.
                 _state.update { it.copy(isLoading = false, isOffline = true, error = null) }

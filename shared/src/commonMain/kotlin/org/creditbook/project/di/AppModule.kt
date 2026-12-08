@@ -11,6 +11,8 @@ import org.creditbook.project.ui.customers.EditCustomerViewModel
 import org.creditbook.project.ui.customers.NewCustomerViewModel
 import org.creditbook.project.ui.customers.detail.CustomerDetailViewModel
 import org.creditbook.project.ui.customers.list.CustomerListViewModel
+import org.creditbook.project.ui.main.profile.edit.EditProfileViewModel
+import org.creditbook.project.ui.main.profile.edit.EditShopViewModel
 import org.creditbook.project.ui.onboarding.OnboardingViewModel
 import org.creditbook.project.ui.transactions.CorrectEntryViewModel
 import org.creditbook.project.ui.transactions.debt.AddDebtViewModel
@@ -70,4 +72,6 @@ val appModule = module {
         )
     }
     factory { OnboardingViewModel(get()) }
+    factory { EditShopViewModel(get()) }
+    factory { EditProfileViewModel(get()) }
 }

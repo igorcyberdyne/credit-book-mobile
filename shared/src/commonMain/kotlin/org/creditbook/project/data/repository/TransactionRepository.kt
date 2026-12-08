@@ -158,4 +158,6 @@ class TransactionRepository(
             }
         }
     }
+
+    fun pendingCount(): Long = database.transactionQueries.countPending().executeAsOne()
 }

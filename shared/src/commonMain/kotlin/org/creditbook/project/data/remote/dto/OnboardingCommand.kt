@@ -10,7 +10,6 @@ data class OnboardingCommand(
     val city: String? = null,
     val country: String,
     val shopPhone: String? = null,
-    val currency: String? = null,
     val timezone: String? = null,
     val firstname: String,
     val lastname: String? = null,

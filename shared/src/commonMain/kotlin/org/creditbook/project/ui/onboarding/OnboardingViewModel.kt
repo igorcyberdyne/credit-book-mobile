@@ -10,9 +10,13 @@ import kotlinx.datetime.TimeZone
 import org.creditbook.project.data.remote.dto.ApiException
 import org.creditbook.project.data.remote.dto.OnboardingCommand
 import org.creditbook.project.data.repository.AuthRepository
+import org.creditbook.project.lib.detectDeviceCountry
 import org.creditbook.project.ui.common.error.ErrorDialogState
+import org.kimplify.countries.Countries
 
 enum class OnboardingStep { SHOP, USER }
+
+const val MIN_PASSWORD_LENGTH = 8
 
 data class OnboardingUiState(
     val step: OnboardingStep = OnboardingStep.SHOP,
@@ -24,7 +28,6 @@ data class OnboardingUiState(
     val city: String = "",
     val country: String = "France",
     val shopPhone: String = "",
-    val currency: String = "EURO",
     val timezone: String = TimeZone.currentSystemDefault().id,
 
     // User
@@ -46,14 +49,26 @@ data class OnboardingUiState(
 
     val isUserStepValid: Boolean
         get() = firstname.isNotBlank() && email.isNotBlank() && phone.isNotBlank() &&
-                password.isNotBlank() && password == passwordConfirm && password.length >= 8
+                password.isNotBlank() && password == passwordConfirm && password.length >= MIN_PASSWORD_LENGTH
+
+    val remainingPasswordChars: Int
+        get() = (MIN_PASSWORD_LENGTH - password.length).coerceAtLeast(0)
+
 }
 
 class OnboardingViewModel(
     private val authRepository: AuthRepository
 ) : ViewModel() {
+    private fun detectInitialCountryName(): String {
+        val isoCode = detectDeviceCountry() ?: return ""
+        return Countries.repository.getAll()
+            .firstOrNull { it.alpha2.value.equals(isoCode, ignoreCase = true) }
+            ?.name
+            ?.value
+            ?: ""
+    }
 
-    private val _state = MutableStateFlow(OnboardingUiState())
+    private val _state = MutableStateFlow(OnboardingUiState(country = detectInitialCountryName()))
     val state: StateFlow<OnboardingUiState> = _state
 
     fun onShopNameChange(v: String) = _state.update { it.copy(shopName = v, error = null) }
@@ -62,7 +77,6 @@ class OnboardingViewModel(
     fun onCityChange(v: String) = _state.update { it.copy(city = v) }
     fun onCountryChange(v: String) = _state.update { it.copy(country = v) }
     fun onShopPhoneChange(v: String) = _state.update { it.copy(shopPhone = v) }
-    fun onCurrencyChange(v: String) = _state.update { it.copy(currency = v) }
 
     fun onFirstnameChange(v: String) = _state.update { it.copy(firstname = v, error = null) }
     fun onLastnameChange(v: String) = _state.update { it.copy(lastname = v) }
@@ -91,7 +105,7 @@ class OnboardingViewModel(
             _state.update {
                 it.copy(
                     error = when {
-                        it.password.length < 8 -> "Le mot de passe doit faire au moins 8 caractères"
+                        it.password.length < MIN_PASSWORD_LENGTH -> "Le mot de passe doit faire au moins $MIN_PASSWORD_LENGTH caractères"
                         it.password != it.passwordConfirm -> "Les mots de passe ne correspondent pas"
                         else -> "Merci de remplir tous les champs obligatoires"
                     }
@@ -111,7 +125,6 @@ class OnboardingViewModel(
                         city = current.city.trim().ifBlank { null },
                         country = current.country.trim(),
                         shopPhone = current.shopPhone.trim().ifBlank { null },
-                        currency = current.currency.ifBlank { null },
                         timezone = current.timezone.ifBlank { null },
                         firstname = current.firstname.trim(),
                         lastname = current.lastname.trim().ifBlank { null },

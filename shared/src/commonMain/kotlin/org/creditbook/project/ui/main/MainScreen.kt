@@ -1,6 +1,7 @@
 package org.creditbook.project.ui.main
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -24,6 +25,7 @@ object MainScreen : Screen {
             val tabNavigator = LocalTabNavigator.current
 
             Scaffold(
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = {
                     // La bottom bar ne se dessine que si l'onglet actif
                     // est actuellement sur son écran racine.
@@ -40,6 +42,12 @@ object MainScreen : Screen {
     }
 
     fun isTabAtRoot(current: Tab): Boolean {
+        val showBottomBar = when (current) {
+            HomeTab -> TabRootState.isHomeAtRoot
+            ProfileTab -> TabRootState.isProfileAtRoot
+            else -> true
+        }
+
         return current is HomeTab || current is ProfileTab || current is SettingsTab
     }
 }
@@ -48,7 +56,6 @@ object MainScreen : Screen {
 private fun AppBottomBar() {
     val tabNavigator = LocalTabNavigator.current
     val scope = rememberCoroutineScope()
-
 
     NavigationBar {
         listOf(HomeTab, ProfileTab, SettingsTab).forEach { tab ->

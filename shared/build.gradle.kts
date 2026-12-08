@@ -76,6 +76,9 @@ kotlin {
             implementation("cafe.adriel.voyager:voyager-tab-navigator:1.1.0-beta02")
 
             implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.7.1")
+
+            implementation("org.kimplify:countries-core:0.2.0")
+            implementation("org.kimplify:countries-i18n:0.2.0") // noms traduits, dont le français
         }
         iosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:2.3.12")

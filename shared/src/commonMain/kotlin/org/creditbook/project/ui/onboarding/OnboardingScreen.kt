@@ -62,7 +62,6 @@ object OnboardingScreen : Screen {
                     onCityChange = viewModel::onCityChange,
                     onCountryChange = viewModel::onCountryChange,
                     onShopPhoneChange = viewModel::onShopPhoneChange,
-                    onCurrencyChange = viewModel::onCurrencyChange,
                     onNext = viewModel::goToUserStep
                 )
 
