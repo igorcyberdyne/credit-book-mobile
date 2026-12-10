@@ -36,4 +36,4 @@ updateShop:
 UPDATE SessionInfo SET shopName = ?, shopAddress = ?, shopPostalCode = ?, shopCity = ?, shopPhone = ? WHERE id = 0;
 
 updateUser:
-UPDATE SessionInfo SET firstName = ?, lastName = ? WHERE id = 0;
+UPDATE SessionInfo SET firstName = ?, lastName = ?, phone = ? WHERE id = 0;

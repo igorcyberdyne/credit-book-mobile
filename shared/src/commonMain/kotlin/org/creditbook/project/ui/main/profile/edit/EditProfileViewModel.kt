@@ -13,7 +13,9 @@ import org.creditbook.project.ui.common.error.ErrorDialogState
 data class EditProfileUiState(
     val firstName: String = "",
     val lastName: String = "",
+    val phone: String = "",
     val isSubmitting: Boolean = false,
+    val fieldErrors: List<String> = emptyList(),
     val isSubmitted: Boolean = false
 ) {
     val isValid: Boolean get() = firstName.isNotBlank() && lastName.isNotBlank()
@@ -24,7 +26,8 @@ class EditProfileViewModel(private val authRepository: AuthRepository) : ViewMod
         authRepository.getCachedSession().user.let {
             EditProfileUiState(
                 it.firstName,
-                it.lastName ?: ""
+                it.lastName ?: "",
+                it.phone ?: ""
             )
         }
     )
@@ -32,15 +35,17 @@ class EditProfileViewModel(private val authRepository: AuthRepository) : ViewMod
 
     fun onFirstNameChange(v: String) = _state.update { it.copy(firstName = v) }
     fun onLastNameChange(v: String) = _state.update { it.copy(lastName = v) }
+    fun onPhoneChange(v: String) = _state.update { it.copy(phone = v) }
 
     fun submit() {
         val c = _state.value
         if (!c.isValid) return
 
         viewModelScope.launch {
-            _state.update { it.copy(isSubmitting = true) }
+            _state.update { it.copy(isSubmitting = true, fieldErrors = emptyList()) }
+
             try {
-                authRepository.updateProfile(c.firstName.trim(), c.lastName.trim())
+                authRepository.updateProfile(c.firstName.trim(), c.lastName.trim(), c.phone.trim())
                 _state.update { it.copy(isSubmitting = false, isSubmitted = true) }
             } catch (e: ApiException) {
                 _state.update { it.copy(isSubmitting = false) }

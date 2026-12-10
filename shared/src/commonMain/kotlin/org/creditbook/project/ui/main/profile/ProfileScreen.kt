@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Store
@@ -136,6 +137,7 @@ private fun ProfileContent(
                     onClick = onEditShop
                 )
                 RowDivider()
+
                 SettingsRowContent(
                     Icons.Default.Phone,
                     "Téléphone",
@@ -143,24 +145,40 @@ private fun ProfileContent(
                     onClick = onEditShop
                 )
                 RowDivider()
+
                 SettingsRowContent(
                     Icons.Default.Payments,
                     "Devise",
-                    Currency.fromCode(s.shop.currency).let { "${it.code} (${it.symbol})" })
+                    Currency.fromCode(s.shop.currency).let { "${it.code} (${it.symbol})" }
+                )
             })
-
             Spacer(modifier = Modifier.height(20.dp))
 
             SettingsGroupContent(title = "COMPTE", {
                 SettingsRowContent(
-                    Icons.Default.Email, "Email",
-                    s.user.email
+                    Icons.Default.Person,
+                    "Prénom",
+                    s.user.firstName,
+                    onClick = onEditProfile
                 )
                 RowDivider()
                 SettingsRowContent(
-                    Icons.Default.Shield, "Rôle",
-                    roleLabel(s.user.roles)
+                    Icons.Default.Person,
+                    "Nom",
+                    s.user.lastName,
+                    onClick = onEditProfile
                 )
+                RowDivider()
+                SettingsRowContent(
+                    Icons.Default.Phone,
+                    "Téléphone",
+                    s.user.phone ?: "Non renseigné",
+                    onClick = onEditProfile
+                )
+                RowDivider()
+                SettingsRowContent(Icons.Default.Email, "Email", s.user.email)
+                RowDivider()
+                SettingsRowContent(Icons.Default.Shield, "Rôle", roleLabel(s.user.roles))
             })
         }
 

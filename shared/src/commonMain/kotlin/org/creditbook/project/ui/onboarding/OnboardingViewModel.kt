@@ -26,7 +26,7 @@ data class OnboardingUiState(
     val address: String = "",
     val postalCode: String = "",
     val city: String = "",
-    val country: String = "France",
+    val country: String = "FR",
     val shopPhone: String = "",
     val timezone: String = TimeZone.currentSystemDefault().id,
 

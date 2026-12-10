@@ -36,4 +36,8 @@ data class LoginResponse(
 
 
 @Serializable
-data class UpdateProfileCommand(val firstName: String, val lastName: String)
+data class UpdateProfileCommand(
+    val firstname: String,
+    val lastname: String,
+    val phone: String
+)

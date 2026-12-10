@@ -86,12 +86,16 @@ class AuthRepository(
         )
     }
 
-    suspend fun updateProfile(firstName: String, lastName: String) {
+    suspend fun updateProfile(firstName: String, lastName: String, phone: String) {
         val user = httpClient.patch("/api/me") {
             contentType(ContentType.Application.Json)
-            setBody(UpdateProfileCommand(firstName, lastName))
+            setBody(UpdateProfileCommand(firstName, lastName, phone))
         }.body<ApiResponse<UserDto>>().data
 
-        sessionDatabase.getDatabase().sessionQueries.updateUser(user.firstName, user.lastName)
+        sessionDatabase.getDatabase().sessionQueries.updateUser(
+            user.firstName,
+            user.lastName,
+            user.phone
+        )
     }
 }
