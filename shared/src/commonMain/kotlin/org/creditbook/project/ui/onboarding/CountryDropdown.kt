@@ -3,6 +3,7 @@ package org.creditbook.project.ui.onboarding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +40,7 @@ fun CountryDropdown(
         expanded = expanded,
         onExpandedChange = { expanded = it }
     ) {
+        val fillMaxWidth = Modifier.fillMaxWidth()
         OutlinedTextField(
             value = searchText,
             onValueChange = {
@@ -47,7 +49,7 @@ fun CountryDropdown(
             },
             label = { Text("Pays") },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.fillMaxWidth().menuAnchor()
+            modifier = fillMaxWidth.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
         )
 
         ExposedDropdownMenu(
