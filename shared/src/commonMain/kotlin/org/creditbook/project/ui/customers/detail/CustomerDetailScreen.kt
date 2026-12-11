@@ -16,16 +16,22 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import org.creditbook.project.data.repository.AuthRepository
 import org.creditbook.project.di.RefreshEvents
 import org.creditbook.project.lib.fromString
+import org.creditbook.project.reminder.ReminderTemplates
+import org.creditbook.project.reminder.ReminderTone
+import org.creditbook.project.reminder.SmsComposer
 import org.creditbook.project.ui.customers.EditCustomerScreen
 import org.creditbook.project.ui.transactions.CorrectEntryScreen
 import org.creditbook.project.ui.transactions.debt.AddDebtScreen
 import org.creditbook.project.ui.transactions.payment.AddPaymentScreen
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -39,14 +45,15 @@ data class CustomerDetailScreen(val customerUuid: String) : Screen {
         ) { parametersOf(customerUuid) }
 
         val state by viewModel.state.collectAsState()
-
+        val smsComposer = koinInject<SmsComposer>()
+        val authRepository = koinInject<AuthRepository>()
+        val shopName = remember { authRepository.getCachedSession().shop.name }
 
         LaunchedEffect(Unit) {
             RefreshEvents.connectivityRestored.collect {
                 viewModel.loadAll()
             }
         }
-
 
         val isCurrentScreen = navigator.lastItem == this
         DisposableEffect(isCurrentScreen) {
@@ -119,7 +126,19 @@ data class CustomerDetailScreen(val customerUuid: String) : Screen {
                             )
                         )
                     },
-                    onCancelEntry = { entryUuid -> viewModel.cancelEntry(entryUuid) }
+                    onCancelEntry = { entryUuid -> viewModel.cancelEntry(entryUuid) },
+                    onReminderClick = {
+                        val customer = state.customer
+                        customer?.phone?.let {
+                            val body = ReminderTemplates.build(
+                                ReminderTone.FRIENDLY,
+                                customer.firstname,
+                                customer.balance.balance,
+                                shopName
+                            )
+                            smsComposer.compose(customer.phone, body) {}
+                        }
+                    }
                 )
             }
         }

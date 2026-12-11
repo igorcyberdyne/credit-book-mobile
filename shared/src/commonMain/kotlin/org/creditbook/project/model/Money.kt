@@ -3,7 +3,7 @@ package org.creditbook.project.model
 import kotlin.math.roundToLong
 
 enum class Currency(val code: String, val symbol: String) {
-    EURO("EURO", "€"),
+    EURO("EUR", "€"),
     USD("USD", "$"),
     CD("CD", "FC"),
     XOF("XOF", "CFA"),
@@ -16,7 +16,7 @@ enum class Currency(val code: String, val symbol: String) {
     }
 }
 
-data class Money private constructor(
+data class Money(
     val amountInCents: Long,
     val currency: Currency = CurrentCurrency.value
 ) {
@@ -68,6 +68,4 @@ data class Money private constructor(
     }
 
     fun isPositive(): Boolean = amountInCents > 0
-    fun isZero(): Boolean = amountInCents == 0L
-    fun isNegative(): Boolean = amountInCents < 0
 }

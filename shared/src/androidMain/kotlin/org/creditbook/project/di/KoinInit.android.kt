@@ -6,6 +6,8 @@ import androidx.security.crypto.MasterKey
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import org.creditbook.project.data.local.DatabaseDriverFactory
+import org.creditbook.project.reminder.AndroidSmsComposer
+import org.creditbook.project.reminder.SmsComposer
 import org.creditbook.project.shared.db.AppDatabase
 import org.creditbook.project.sync.ConnectivityObserver
 import org.koin.android.ext.koin.androidContext
@@ -34,6 +36,7 @@ fun doInitKoinAndroid(context: Context) {
                 single { ConnectivityObserver(get()) } // get() résout le Context Android via androidContext(...)
                 single { DatabaseDriverFactory(get()) }
                 single { AppDatabase(get<DatabaseDriverFactory>().createDriver()) }
+                single<SmsComposer> { AndroidSmsComposer(get()) }
             }
         )
     }

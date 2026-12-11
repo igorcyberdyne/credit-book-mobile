@@ -32,6 +32,7 @@ fun CustomerDetailContent(
     onAddPaymentClick: () -> Unit,
     onCorrectEntry: (TransactionEntry) -> Unit,
     onCancelEntry: (String) -> Unit,
+    onReminderClick: () -> Unit,
 ) {
     when {
         state.isLoading -> {
@@ -46,6 +47,7 @@ fun CustomerDetailContent(
 
         state.customer != null && !state.isOffline -> {
             val customer = state.customer
+            val canRemind = !customer.phone.isNullOrBlank() && customer.balance.hasDebt
 
             Column(modifier = Modifier.fillMaxSize()) {
                 // En-tête customer
@@ -67,8 +69,23 @@ fun CustomerDetailContent(
                         Text("Encaisser")
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
 
-                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedButton(
+                    onClick = onReminderClick,
+                    enabled = canRemind,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                ) { Text("Envoyer un rappel SMS") }
+                if (customer.phone.isNullOrBlank()) {
+                    Text(
+                        "Ajoutez un numéro de téléphone pour envoyer un rappel",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(22.dp))
+
 
                 Text(
                     text = "Historique des opérations",
